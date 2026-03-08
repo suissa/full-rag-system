@@ -4,13 +4,9 @@ import {
   VectorStore, 
   EmbeddingProvider, 
   LLMProvider,
-  Score
+  Score,
+  GraphStore
 } from "../types/core";
-
-export interface GraphStore {
-  getRelated(chunkId: string): Promise<RAGChunk[]>;
-  getTemporalSequence(chunkId: string, limit: number): Promise<RAGChunk[]>;
-}
 
 export class FullRAG {
   constructor(

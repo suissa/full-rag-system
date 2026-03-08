@@ -5,9 +5,17 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "test": "tests2dialects"
+    "test": "bun test",
+    "test:e2e": "bun test src/FullRAG.e2e.test.ts"
   },
   "dependencies": {
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "openai": "^6.10.0",
+    "@zilliz/milvus2-sdk-node": "^2.6.5",
+    "neo4j-driver": "^6.0.1",
+    "dotenv": "^17.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.13"
   }
 }
