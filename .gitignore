@@ -6,3 +6,4 @@ server/uploads
 dist
 reports
 .gemini
+server/.env
