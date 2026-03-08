@@ -14,8 +14,12 @@ const mockLLMProvider: LLMProvider = {
 };
 
 const mockGraphStore: GraphStore = {
-  getRelated: async () => []
+  getRelated: async () => [],
+  getTemporalSequence: async () => []
 };
+
+// @ts-ignore
+const { describe, it, expect } = (global as any);
 
 describe("FullRAG", () => {
   const rag = new FullRAG(mockVectorStore, mockEmbeddingProvider, mockLLMProvider, mockGraphStore);
@@ -32,6 +36,11 @@ describe("FullRAG", () => {
 
   it("should execute HyDE RAG", async () => {
     const result = await rag.hyde("HyDE query?" as QueryText);
+    expect(result).toBe("Mocked Answer");
+  });
+
+  it("should execute semantic temporal graph RAG", async () => {
+    const result = await rag.semanticTemporalGraph("What happened after X?" as QueryText);
     expect(result).toBe("Mocked Answer");
   });
 });

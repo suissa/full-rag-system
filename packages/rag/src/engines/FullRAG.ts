@@ -9,6 +9,7 @@ import {
 
 export interface GraphStore {
   getRelated(chunkId: string): Promise<RAGChunk[]>;
+  getTemporalSequence(chunkId: string, limit: number): Promise<RAGChunk[]>;
 }
 
 export class FullRAG {
@@ -70,6 +71,30 @@ export class FullRAG {
     }
 
     return this.generateFromChunks(query, this.deduplicateChunks([...initialChunks, ...relatedChunks]));
+  }
+
+  public async semanticTemporalGraph(query: QueryText): Promise<string> {
+    if (!this.graphStore) return this.naive(query);
+
+    const temporalContextPrompt = `Extract temporal constraints from this query (e.g., specific years, relative order like 'after', 'before'). Respond in JSON { constraints: string[] } or {} if none:\n${query}`;
+    const constraintsRaw = await this.llm.complete(temporalContextPrompt);
+    
+    const vector = await this.embeddingProvider.embed(query);
+    const semanticChunks = await this.vectorStore.search(vector, 5);
+    
+    const temporalChunks: RAGChunk[] = [];
+    for (const chunk of semanticChunks) {
+        const sequence = await this.graphStore.getTemporalSequence(chunk.id, 2);
+        temporalChunks.push(...sequence);
+    }
+
+    const combined = this.deduplicateChunks([...semanticChunks, ...temporalChunks]);
+    
+    const filteredContext = `Constraints: ${constraintsRaw}\n\nContext:\n${combined.map(c => `[${c.metadata.timestamp || 'No Date'}] ${c.content}`).join("\n---\n")}`;
+    
+    const finalPrompt = `Use the context and temporal constraints to answer the question accurately.\n\n${filteredContext}\n\nQuestion: ${query}\nAnswer:`;
+    
+    return this.llm.complete(finalPrompt);
   }
 
   public async agentic(query: QueryText, iterations = 0): Promise<string> {
