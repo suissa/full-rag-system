@@ -1,0 +1,13 @@
+{
+  "name": "@purecore/rag",
+  "version": "1.0.0",
+  "description": "PureCore RAG System Core",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "tests2dialects"
+  },
+  "dependencies": {
+    "zod": "^3.22.4"
+  }
+}
